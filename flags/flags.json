@@ -1,0 +1,66 @@
+{
+  "$schema": "https://flagd.dev/schema/v0/flags.json",
+  "flags": {
+    "model-rollout": {
+      "state": "ENABLED",
+      "variants": {
+        "stable": "stable-model",
+        "candidate": "candidate-model"
+      },
+      "defaultVariant": "stable",
+      "targeting": {
+        "if": [
+          {
+            "==": [
+              {
+                "var": "plan"
+              },
+              "beta"
+            ]
+          },
+          "candidate",
+          {
+            "fractional": [
+              [
+                "stable",
+                90
+              ],
+              [
+                "candidate",
+                10
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "prompt-version": {
+      "state": "ENABLED",
+      "variants": {
+        "v1": "v1",
+        "v2": "v2"
+      },
+      "defaultVariant": "v1",
+      "targeting": {
+        "fractional": [
+          [
+            "v1",
+            50
+          ],
+          [
+            "v2",
+            50
+          ]
+        ]
+      }
+    },
+    "fallback-enabled": {
+      "state": "ENABLED",
+      "variants": {
+        "on": true,
+        "off": false
+      },
+      "defaultVariant": "on"
+    }
+  }
+}
