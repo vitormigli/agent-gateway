@@ -1,0 +1,44 @@
+{
+  "setup": "nginx 1.24.0 (Ubuntu) + 2 uvicorn instances, local; registry access unavailable in the build sandbox",
+  "users_per_step": 2000,
+  "steps": [
+    {
+      "step": "canary 10",
+      "expected_pct": 10,
+      "observed_pct": 10.1
+    },
+    {
+      "step": "canary 50",
+      "expected_pct": 50,
+      "observed_pct": 49.9
+    },
+    {
+      "step": "rollback",
+      "expected_pct": 0,
+      "observed_pct": 0.0
+    },
+    {
+      "step": "promote",
+      "expected_pct": 100,
+      "observed_pct": 100
+    }
+  ],
+  "sticky": {
+    "user": "user-42",
+    "requests": 50,
+    "same_color": 50
+  },
+  "stale": {
+    "requests": 100,
+    "by_wait": [
+      {
+        "wait_s": 0,
+        "stale": 90
+      },
+      {
+        "wait_s": 2,
+        "stale": 0
+      }
+    ]
+  }
+}

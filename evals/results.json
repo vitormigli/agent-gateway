@@ -1,0 +1,71 @@
+{
+  "rollout": {
+    "users": 20000,
+    "candidate_pct_configured": 10.0,
+    "candidate_pct_observed": 9.76,
+    "candidate_pct_abs_error": 0.24,
+    "sticky_pct": 100.0,
+    "prompt_v2_pct_inside_candidate": 51.59,
+    "beta_targeting_pct": 100.0,
+    "prompt_split": {
+      "v1": 10065,
+      "v2": 9935
+    }
+  },
+  "fallback": {
+    "requests": 200,
+    "outage_answered_by_stable_pct": 100.0,
+    "outage_dropped": 0,
+    "healthy_answered_by_candidate_pct": 100.0
+  },
+  "streaming": {
+    "requests": 100,
+    "ttft_ms_p50": 4.32,
+    "total_ms_p50": 8.34,
+    "note": "mocked LLM: measures gateway + LiteLLM overhead, not model latency"
+  },
+  "canary": {
+    "setup": "nginx 1.24.0 (Ubuntu) + 2 uvicorn instances, local; registry access unavailable in the build sandbox",
+    "users_per_step": 2000,
+    "steps": [
+      {
+        "step": "canary 10",
+        "expected_pct": 10,
+        "observed_pct": 10.1
+      },
+      {
+        "step": "canary 50",
+        "expected_pct": 50,
+        "observed_pct": 49.9
+      },
+      {
+        "step": "rollback",
+        "expected_pct": 0,
+        "observed_pct": 0.0
+      },
+      {
+        "step": "promote",
+        "expected_pct": 100,
+        "observed_pct": 100
+      }
+    ],
+    "sticky": {
+      "user": "user-42",
+      "requests": 50,
+      "same_color": 50
+    },
+    "stale": {
+      "requests": 100,
+      "by_wait": [
+        {
+          "wait_s": 0,
+          "stale": 90
+        },
+        {
+          "wait_s": 2,
+          "stale": 0
+        }
+      ]
+    }
+  }
+}
