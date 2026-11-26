@@ -152,7 +152,10 @@ them. Moving the model rollout from 10% to 25% is a one-line edit with no deploy
 - **The nginx numbers in `evals/results.md` came from a local nginx plus two
   uvicorn instances**, because container registries weren't reachable where it
   was built. CI runs the same eval against the real `docker compose` stack on
-  every push.
+  every push. There, canary 10% / 50% measured 9.0% / 50.0% (500 users), and
+  the no-wait promote left **25/100** requests on the old color (vs 90/100
+  locally). The effect is real in both setups, its size depends on timing, and
+  the 2 s wait brought it to 0/100 in both.
 - **Generative UI** (e.g. A2UI-style component events in the same SSE stream,
   rendered by a Next.js client) is the natural next feature for the streaming
   endpoint.
