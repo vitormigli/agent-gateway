@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Set up Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Test (pytest) — mocked LLM, no network, no API key
+        run: uv run pytest
+
+      - name: Eval — rollout accuracy, stickiness, independence, fallback
+        run: uv run python evals/run_eval.py
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file and deploy script
+        run: |
+          docker compose config -q
+          bash -n scripts/deploy.sh
+
+      - name: Bring up blue/green stack (flagd + 2 apps + nginx)
+        run: ./scripts/deploy.sh up
+
+      - name: Smoke test — streamed chat through nginx
+        run: |
+          curl -fsN -X POST localhost:8080/chat \
+            -H 'Content-Type: application/json' -H 'X-User-Id: ci' \
+            -d '{"message":"hi"}' | grep '"type": "done"'
+
+      - name: Release v2 and measure canary routing through nginx
+        run: |
+          ./scripts/deploy.sh release v2
+          python3 evals/canary_eval.py --users 500 --setup "GitHub Actions, docker compose"
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
